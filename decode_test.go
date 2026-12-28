@@ -108,3 +108,14 @@ func TestDecodeDefault(t *testing.T) {
 		t.Errorf("want %v, got %v", 123, *g.NFloat)
 	}
 }
+
+func TestUnmarshalNonStructPointer(t *testing.T) {
+	values := map[string]string{}
+	err := Unmarshal([]byte("key=value"), &values)
+	if e, ok := err.(*InvalidUnmarshalError); !ok || e.Type != reflect.TypeOf(&values) {
+		t.Fatalf("Unmarshal returned %v, want InvalidUnmarshalError for %T", err, &values)
+	}
+	if got, want := err.Error(), "logfmt: Unmarshal(non-struct *map[string]string)"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}

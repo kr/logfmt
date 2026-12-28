@@ -83,7 +83,7 @@ type StructHandler struct {
 
 func NewStructHandler(v interface{}) (Handler, error) {
 	rv := reflect.ValueOf(v)
-	if rv.Kind() != reflect.Ptr || rv.IsNil() {
+	if rv.Kind() != reflect.Ptr || rv.IsNil() || rv.Elem().Kind() != reflect.Struct {
 		return nil, &InvalidUnmarshalError{reflect.TypeOf(v)}
 	}
 	return &StructHandler{rv: rv}, nil
@@ -156,7 +156,7 @@ func (h *StructHandler) HandleLogfmt(key, val []byte) error {
 }
 
 // An InvalidUnmarshalError describes an invalid argument passed to Unmarshal.
-// (The argument to Unmarshal must be a non-nil pointer.)
+// Unmarshal expects a Handler or a non-nil pointer to a struct.
 type InvalidUnmarshalError struct {
 	Type reflect.Type
 }
@@ -168,6 +168,9 @@ func (e *InvalidUnmarshalError) Error() string {
 
 	if e.Type.Kind() != reflect.Ptr {
 		return "logfmt: Unmarshal(non-pointer " + e.Type.String() + ")"
+	}
+	if e.Type.Elem().Kind() != reflect.Struct {
+		return "logfmt: Unmarshal(non-struct " + e.Type.String() + ")"
 	}
 	return "logfmt: Unmarshal(nil " + e.Type.String() + ")"
 }
